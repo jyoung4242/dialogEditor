@@ -1,0 +1,282 @@
+[gd_resource type="Resource" script_class="DialogueTree" format=3]
+
+[ext_resource type="Script" path="res://dialogue/dialogue_tree.gd" id="1_tree"]
+[ext_resource type="Script" path="res://dialogue/dialogue_node.gd" id="2_node"]
+[ext_resource type="Script" path="res://dialogue/dialogue_line.gd" id="3_line"]
+[ext_resource type="Script" path="res://dialogue/dialogue_choice.gd" id="4_choice"]
+[ext_resource type="Script" path="res://dialogue/dialogue_redirect.gd" id="5_redirect"]
+
+[sub_resource type="Resource" id="line_0"]
+script = ExtResource("3_line")
+speaker = "Brenna"
+text = "Mind the sparks, stranger."
+
+[sub_resource type="Resource" id="redirect_0_0"]
+script = ExtResource("5_redirect")
+require_flags = Array[StringName]([&"insulted-smith"])
+next_id = &"cold-shoulder"
+
+[sub_resource type="Resource" id="redirect_0_1"]
+script = ExtResource("5_redirect")
+require_flags = Array[StringName]([&"sword-forged"])
+next_id = &"regular"
+
+[sub_resource type="Resource" id="redirect_0_2"]
+script = ExtResource("5_redirect")
+require_flags = Array[StringName]([&"sword-ordered"])
+require_items = Dictionary[StringName, int]({
+&"iron_ore": 3
+})
+next_id = &"deliver-ore"
+
+[sub_resource type="Resource" id="redirect_0_3"]
+script = ExtResource("5_redirect")
+require_flags = Array[StringName]([&"sword-ordered"])
+next_id = &"waiting-ore"
+
+[sub_resource type="Resource" id="redirect_0_4"]
+script = ExtResource("5_redirect")
+require_flags = Array[StringName]([&"met-smith"])
+next_id = &"hub"
+
+[sub_resource type="Resource" id="node_0"]
+script = ExtResource("2_node")
+id = &"start"
+redirects = Array[ExtResource("5_redirect")]([SubResource("redirect_0_0"), SubResource("redirect_0_1"), SubResource("redirect_0_2"), SubResource("redirect_0_3"), SubResource("redirect_0_4")])
+lines = Array[ExtResource("3_line")]([SubResource("line_0")])
+next_id = &"intro"
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("3_line")
+speaker = "Brenna"
+text = "First time in Emberhold? I'm Brenna. If it's metal, I make it."
+
+[sub_resource type="Resource" id="node_1"]
+script = ExtResource("2_node")
+set_flags = Array[StringName]([&"met-smith"])
+id = &"intro"
+lines = Array[ExtResource("3_line")]([SubResource("line_1")])
+next_id = &"hub"
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("3_line")
+speaker = "Brenna"
+text = "So. What'll it be?"
+
+[sub_resource type="Resource" id="choice_2_0"]
+script = ExtResource("4_choice")
+require_items = Dictionary[StringName, int]({
+&"gold": 10
+})
+give_items = Dictionary[StringName, int]({
+&"dagger": 1
+})
+take_items = Dictionary[StringName, int]({
+&"gold": 10
+})
+text = "I'll buy a dagger. (10 gold)"
+next_id = &"sold-dagger"
+
+[sub_resource type="Resource" id="choice_2_1"]
+script = ExtResource("4_choice")
+text = "Can you forge me a steel sword?"
+next_id = &"commission"
+
+[sub_resource type="Resource" id="choice_2_2"]
+script = ExtResource("4_choice")
+text = "Where can I find iron ore?"
+next_id = &"mine-info"
+
+[sub_resource type="Resource" id="choice_2_3"]
+script = ExtResource("4_choice")
+set_flags = Array[StringName]([&"insulted-smith"])
+text = "Your prices are robbery!"
+next_id = &"insulted"
+
+[sub_resource type="Resource" id="choice_2_4"]
+script = ExtResource("4_choice")
+text = "Nothing today."
+
+[sub_resource type="Resource" id="node_2"]
+script = ExtResource("2_node")
+id = &"hub"
+lines = Array[ExtResource("3_line")]([SubResource("line_2")])
+choices = Array[ExtResource("4_choice")]([SubResource("choice_2_0"), SubResource("choice_2_1"), SubResource("choice_2_2"), SubResource("choice_2_3"), SubResource("choice_2_4")])
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("3_line")
+speaker = "Brenna"
+text = "Sharp enough to shave with. Don't."
+
+[sub_resource type="Resource" id="node_3"]
+script = ExtResource("2_node")
+id = &"sold-dagger"
+lines = Array[ExtResource("3_line")]([SubResource("line_3")])
+next_id = &"hub"
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("3_line")
+speaker = "Brenna"
+text = "A proper blade? 25 gold up front, and you bring me 3 iron ore."
+
+[sub_resource type="Resource" id="redirect_4_0"]
+script = ExtResource("5_redirect")
+require_flags = Array[StringName]([&"sword-forged"])
+next_id = &"one-sword"
+
+[sub_resource type="Resource" id="choice_4_0"]
+script = ExtResource("4_choice")
+require_items = Dictionary[StringName, int]({
+&"gold": 25
+})
+set_flags = Array[StringName]([&"sword-ordered"])
+take_items = Dictionary[StringName, int]({
+&"gold": 25
+})
+text = "Deal. Here's the gold."
+next_id = &"ordered"
+
+[sub_resource type="Resource" id="choice_4_1"]
+script = ExtResource("4_choice")
+text = "Too rich for me."
+next_id = &"hub"
+
+[sub_resource type="Resource" id="node_4"]
+script = ExtResource("2_node")
+id = &"commission"
+redirects = Array[ExtResource("5_redirect")]([SubResource("redirect_4_0")])
+lines = Array[ExtResource("3_line")]([SubResource("line_4")])
+choices = Array[ExtResource("4_choice")]([SubResource("choice_4_0"), SubResource("choice_4_1")])
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("3_line")
+speaker = "Brenna"
+text = "Paid in full. Now go dig. The old mine is north of the mill."
+
+[sub_resource type="Resource" id="node_5"]
+script = ExtResource("2_node")
+id = &"ordered"
+lines = Array[ExtResource("3_line")]([SubResource("line_5")])
+
+[sub_resource type="Resource" id="line_6"]
+script = ExtResource("3_line")
+speaker = "Brenna"
+text = "The old mine, north past the mill. Watch the third tunnel; it floods."
+
+[sub_resource type="Resource" id="node_6"]
+script = ExtResource("2_node")
+id = &"mine-info"
+lines = Array[ExtResource("3_line")]([SubResource("line_6")])
+
+[sub_resource type="Resource" id="line_7"]
+script = ExtResource("3_line")
+speaker = "Brenna"
+text = "Then take your coin somewhere else."
+
+[sub_resource type="Resource" id="node_7"]
+script = ExtResource("2_node")
+id = &"insulted"
+lines = Array[ExtResource("3_line")]([SubResource("line_7")])
+
+[sub_resource type="Resource" id="line_8"]
+script = ExtResource("3_line")
+speaker = "Brenna"
+text = "No ore, no sword. Three chunks, remember."
+
+[sub_resource type="Resource" id="choice_8_0"]
+script = ExtResource("4_choice")
+text = "Where was that mine again?"
+next_id = &"mine-info"
+
+[sub_resource type="Resource" id="choice_8_1"]
+script = ExtResource("4_choice")
+text = "I'll be back."
+
+[sub_resource type="Resource" id="node_8"]
+script = ExtResource("2_node")
+id = &"waiting-ore"
+lines = Array[ExtResource("3_line")]([SubResource("line_8")])
+choices = Array[ExtResource("4_choice")]([SubResource("choice_8_0"), SubResource("choice_8_1")])
+
+[sub_resource type="Resource" id="line_9"]
+script = ExtResource("3_line")
+speaker = "Brenna"
+text = "That's good ore. Give me a moment... There. Finest blade in Emberhold."
+
+[sub_resource type="Resource" id="node_9"]
+script = ExtResource("2_node")
+set_flags = Array[StringName]([&"sword-forged"])
+clear_flags = Array[StringName]([&"sword-ordered"])
+give_items = Dictionary[StringName, int]({
+&"steel_sword": 1
+})
+take_items = Dictionary[StringName, int]({
+&"iron_ore": 3
+})
+id = &"deliver-ore"
+lines = Array[ExtResource("3_line")]([SubResource("line_9")])
+next_id = &"regular"
+
+[sub_resource type="Resource" id="line_10"]
+script = ExtResource("3_line")
+speaker = "Brenna"
+text = "How's the blade holding up?"
+
+[sub_resource type="Resource" id="choice_10_0"]
+script = ExtResource("4_choice")
+text = "Like a dream. Thanks, Brenna."
+
+[sub_resource type="Resource" id="choice_10_1"]
+script = ExtResource("4_choice")
+text = "Got anything else for sale?"
+next_id = &"hub"
+
+[sub_resource type="Resource" id="node_10"]
+script = ExtResource("2_node")
+id = &"regular"
+lines = Array[ExtResource("3_line")]([SubResource("line_10")])
+choices = Array[ExtResource("4_choice")]([SubResource("choice_10_0"), SubResource("choice_10_1")])
+
+[sub_resource type="Resource" id="line_11"]
+script = ExtResource("3_line")
+speaker = "Brenna"
+text = "You again. Come to insult my work some more?"
+
+[sub_resource type="Resource" id="choice_11_0"]
+script = ExtResource("4_choice")
+require_items = Dictionary[StringName, int]({
+&"gold": 5
+})
+clear_flags = Array[StringName]([&"insulted-smith"])
+take_items = Dictionary[StringName, int]({
+&"gold": 5
+})
+text = "I was out of line. Let me pay for the trouble. (5 gold)"
+next_id = &"hub"
+
+[sub_resource type="Resource" id="choice_11_1"]
+script = ExtResource("4_choice")
+text = "Just checking you're still overcharging."
+
+[sub_resource type="Resource" id="node_11"]
+script = ExtResource("2_node")
+id = &"cold-shoulder"
+lines = Array[ExtResource("3_line")]([SubResource("line_11")])
+choices = Array[ExtResource("4_choice")]([SubResource("choice_11_0"), SubResource("choice_11_1")])
+
+[sub_resource type="Resource" id="line_12"]
+script = ExtResource("3_line")
+speaker = "Brenna"
+text = "You already carry the best blade I can make. Look after it."
+
+[sub_resource type="Resource" id="node_12"]
+script = ExtResource("2_node")
+id = &"one-sword"
+lines = Array[ExtResource("3_line")]([SubResource("line_12")])
+next_id = &"hub"
+
+[resource]
+script = ExtResource("1_tree")
+start_ids = Array[StringName]([&"start"])
+nodes = Array[ExtResource("2_node")]([SubResource("node_0"), SubResource("node_1"), SubResource("node_2"), SubResource("node_3"), SubResource("node_4"), SubResource("node_5"), SubResource("node_6"), SubResource("node_7"), SubResource("node_8"), SubResource("node_9"), SubResource("node_10"), SubResource("node_11"), SubResource("node_12")])
+metadata/dialogue_editor = "{\"id\":\"blacksmith-example\",\"startNodeId\":\"start\",\"worldState\":{\"flags\":[\"met-smith\",\"insulted-smith\",\"sword-ordered\",\"sword-forged\"],\"items\":[\"gold\",\"dagger\",\"iron_ore\",\"steel_sword\"]},\"nodes\":{\"start\":{\"speaker\":\"Brenna\",\"portrait\":\"brenna\",\"text\":\"Mind the sparks, stranger.\",\"conditions\":[{\"nextNodeId\":\"cold-shoulder\",\"requiresFlag\":\"insulted-smith\"},{\"nextNodeId\":\"regular\",\"requiresFlag\":\"sword-forged\"},{\"nextNodeId\":\"deliver-ore\",\"requiresFlag\":\"sword-ordered\",\"requiresItem\":\"iron_ore\",\"requiresItemCount\":3},{\"nextNodeId\":\"waiting-ore\",\"requiresFlag\":\"sword-ordered\"},{\"nextNodeId\":\"hub\",\"requiresFlag\":\"met-smith\"}],\"autoNextNodeId\":\"intro\",\"editorMetadata\":{\"x\":80,\"y\":520}},\"intro\":{\"speaker\":\"Brenna\",\"portrait\":\"brenna\",\"text\":\"First time in Emberhold? I'm Brenna. If it's metal, I make it.\",\"setsFlag\":\"met-smith\",\"autoNextNodeId\":\"hub\",\"editorMetadata\":{\"x\":420,\"y\":60}},\"hub\":{\"speaker\":\"Brenna\",\"portrait\":\"brenna\",\"text\":\"So. What'll it be?\",\"choices\":[{\"label\":\"I'll buy a dagger. (10 gold)\",\"nextNodeId\":\"sold-dagger\",\"givesItem\":\"dagger\",\"givesItemCount\":1,\"takesItem\":\"gold\",\"takesItemCount\":10,\"requiresItem\":\"gold\",\"requiresItemCount\":10},{\"label\":\"Can you forge me a steel sword?\",\"nextNodeId\":\"commission\"},{\"label\":\"Where can I find iron ore?\",\"nextNodeId\":\"mine-info\",\"startsQuest\":\"ore-run\"},{\"label\":\"Your prices are robbery!\",\"nextNodeId\":\"insulted\",\"setsFlag\":\"insulted-smith\"},{\"label\":\"Nothing today.\",\"nextNodeId\":null}],\"editorMetadata\":{\"x\":760,\"y\":290}},\"sold-dagger\":{\"speaker\":\"Brenna\",\"portrait\":\"brenna\",\"text\":\"Sharp enough to shave with. Don't.\",\"autoNextNodeId\":\"hub\",\"editorMetadata\":{\"x\":1100,\"y\":60}},\"commission\":{\"speaker\":\"Brenna\",\"portrait\":\"brenna\",\"text\":\"A proper blade? 25 gold up front, and you bring me 3 iron ore.\",\"conditions\":[{\"nextNodeId\":\"one-sword\",\"requiresFlag\":\"sword-forged\"}],\"choices\":[{\"label\":\"Deal. Here's the gold.\",\"nextNodeId\":\"ordered\",\"setsFlag\":\"sword-ordered\",\"takesItem\":\"gold\",\"takesItemCount\":25,\"requiresItem\":\"gold\",\"requiresItemCount\":25},{\"label\":\"Too rich for me.\",\"nextNodeId\":\"hub\"}],\"editorMetadata\":{\"x\":1100,\"y\":290}},\"ordered\":{\"speaker\":\"Brenna\",\"portrait\":\"brenna\",\"text\":\"Paid in full. Now go dig. The old mine is north of the mill.\",\"autoNextNodeId\":null,\"editorMetadata\":{\"x\":1440,\"y\":290}},\"mine-info\":{\"speaker\":\"Brenna\",\"portrait\":\"brenna\",\"text\":\"The old mine, north past the mill. Watch the third tunnel; it floods.\",\"autoNextNodeId\":null,\"editorMetadata\":{\"x\":1100,\"y\":520}},\"insulted\":{\"speaker\":\"Brenna\",\"portrait\":\"brenna\",\"text\":\"Then take your coin somewhere else.\",\"autoNextNodeId\":null,\"editorMetadata\":{\"x\":1100,\"y\":750}},\"waiting-ore\":{\"speaker\":\"Brenna\",\"portrait\":\"brenna\",\"text\":\"No ore, no sword. Three chunks, remember.\",\"choices\":[{\"label\":\"Where was that mine again?\",\"nextNodeId\":\"mine-info\"},{\"label\":\"I'll be back.\",\"nextNodeId\":null}],\"editorMetadata\":{\"x\":420,\"y\":750}},\"deliver-ore\":{\"speaker\":\"Brenna\",\"portrait\":\"brenna\",\"text\":\"That's good ore. Give me a moment... There. Finest blade in Emberhold.\",\"setsFlag\":\"sword-forged\",\"clearsFlag\":\"sword-ordered\",\"givesItem\":\"steel_sword\",\"givesItemCount\":1,\"takesItem\":\"iron_ore\",\"takesItemCount\":3,\"autoNextNodeId\":\"regular\",\"editorMetadata\":{\"x\":420,\"y\":980}},\"regular\":{\"speaker\":\"Brenna\",\"portrait\":\"brenna\",\"text\":\"How's the blade holding up?\",\"choices\":[{\"label\":\"Like a dream. Thanks, Brenna.\",\"nextNodeId\":null,\"completesQuest\":\"ore-run\"},{\"label\":\"Got anything else for sale?\",\"nextNodeId\":\"hub\"}],\"editorMetadata\":{\"x\":760,\"y\":980}},\"cold-shoulder\":{\"speaker\":\"Brenna\",\"portrait\":\"brenna\",\"text\":\"You again. Come to insult my work some more?\",\"choices\":[{\"label\":\"I was out of line. Let me pay for the trouble. (5 gold)\",\"nextNodeId\":\"hub\",\"clearsFlag\":\"insulted-smith\",\"takesItem\":\"gold\",\"takesItemCount\":5,\"requiresItem\":\"gold\",\"requiresItemCount\":5},{\"label\":\"Just checking you're still overcharging.\",\"nextNodeId\":null}],\"editorMetadata\":{\"x\":420,\"y\":1210}},\"one-sword\":{\"speaker\":\"Brenna\",\"portrait\":\"brenna\",\"text\":\"You already carry the best blade I can make. Look after it.\",\"autoNextNodeId\":\"hub\",\"editorMetadata\":{\"x\":1440,\"y\":60}}}}"

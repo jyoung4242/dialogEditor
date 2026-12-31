@@ -1,0 +1,366 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/schemas/dialogue-tree.json",
+  "title": "Dialogue Tree",
+  "description": "A branching dialogue tree as exported by the Dialogue Tree Editor (Export JSON / Save as .json). The same data is embedded in exported .tres files under metadata/dialogue_editor.",
+  "type": "object",
+  "required": ["id", "startNodeId", "nodes"],
+  "additionalProperties": false,
+
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/Identifier",
+      "description": "Unique identifier for the dialogue tree."
+    },
+
+    "startNodeId": {
+      "$ref": "#/$defs/Identifier",
+      "description": "Identifier of the node the conversation starts at. Must be a key in nodes."
+    },
+
+    "worldState": {
+      "type": "object",
+      "description": "The flags and inventory items this tree uses. The editor lists these in its World tab; anything a node uses is added on import even if it is missing here.",
+      "additionalProperties": false,
+      "properties": {
+        "flags": {
+          "type": "array",
+          "description": "State flags the tree reads or writes.",
+          "items": { "$ref": "#/$defs/FlagIdentifier" },
+          "uniqueItems": true
+        },
+        "items": {
+          "type": "array",
+          "description": "Inventory item ids the tree checks, gives or takes.",
+          "items": { "$ref": "#/$defs/ItemIdentifier" },
+          "uniqueItems": true
+        }
+      }
+    },
+
+    "nodes": {
+      "type": "object",
+      "description": "Collection of dialogue nodes keyed by node identifier.",
+      "propertyNames": { "$ref": "#/$defs/Identifier" },
+      "additionalProperties": {
+        "$ref": "#/$defs/DialogueNode"
+      },
+      "minProperties": 1
+    }
+  },
+
+  "$defs": {
+    "Identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "A kebab-case identifier."
+    },
+
+    "FlagIdentifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "A kebab-case state flag identifier."
+    },
+
+    "ItemIdentifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9_-]+$",
+      "description": "An inventory item id: lower-case letters, numbers, hyphens and underscores. Must match the ids the game's Inventory uses (for example cash or security_key_2)."
+    },
+
+    "NodeTarget": {
+      "type": ["string", "null"],
+      "description": "Identifier of the node to go to. Null ends the conversation."
+    },
+
+    "ItemCount": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "How many of the item. Defaults to 1."
+    },
+
+    "DialogueNode": {
+      "type": "object",
+      "description": "A single line of dialogue. When the conversation enters a node, its effects are applied first, then its conditions are checked in order; the first condition that passes redirects to another node. Otherwise the line is shown, followed by the node's choices or auto-advance.",
+      "required": ["speaker", "text"],
+      "additionalProperties": false,
+
+      "properties": {
+        "speaker": {
+          "type": "string",
+          "description": "Display name associated with this dialogue node."
+        },
+
+        "portrait": {
+          "type": "string",
+          "description": "Optional portrait or avatar identifier associated with the speaker. \"none\" means no portrait."
+        },
+
+        "text": {
+          "type": "string",
+          "description": "Content displayed to the user."
+        },
+
+        "conditions": {
+          "type": "array",
+          "description": "Automatic redirects checked in order when the node is entered. The first one whose requirements are met is followed instead of showing this node.",
+          "items": {
+            "$ref": "#/$defs/DialogueCondition"
+          }
+        },
+
+        "choices": {
+          "type": "array",
+          "description": "Selectable responses available to the user. Choices whose requirements are not met are hidden.",
+          "items": {
+            "$ref": "#/$defs/DialogueChoice"
+          },
+          "minItems": 1
+        },
+
+        "autoNextNodeId": {
+          "$ref": "#/$defs/NodeTarget",
+          "description": "Identifier of the next node to navigate to automatically. Null indicates the dialogue should end."
+        },
+
+        "setsFlag": {
+          "$ref": "#/$defs/FlagIdentifier",
+          "description": "State flag turned on when this node is entered."
+        },
+
+        "clearsFlag": {
+          "$ref": "#/$defs/FlagIdentifier",
+          "description": "State flag turned off when this node is entered."
+        },
+
+        "givesItem": {
+          "$ref": "#/$defs/ItemIdentifier",
+          "description": "Item added to the player's inventory when this node is entered."
+        },
+
+        "givesItemCount": {
+          "$ref": "#/$defs/ItemCount"
+        },
+
+        "takesItem": {
+          "$ref": "#/$defs/ItemIdentifier",
+          "description": "Item removed from the player's inventory when this node is entered. Taking happens before giving. Guard the node with a condition that requires the item, because taking never fails on its own."
+        },
+
+        "takesItemCount": {
+          "$ref": "#/$defs/ItemCount"
+        },
+
+        "editorMetadata": {
+          "type": "object",
+          "description": "Editor-only data. Games can ignore it.",
+          "additionalProperties": false,
+          "properties": {
+            "x": { "type": "number", "description": "Canvas x position of the node card." },
+            "y": { "type": "number", "description": "Canvas y position of the node card." }
+          }
+        }
+      },
+
+      "dependencies": {
+        "givesItemCount": ["givesItem"],
+        "takesItemCount": ["takesItem"]
+      },
+
+      "oneOf": [
+        {
+          "description": "Choice node",
+          "required": ["choices"],
+          "properties": {
+            "autoNextNodeId": {
+              "not": {}
+            }
+          }
+        },
+        {
+          "description": "Automatic transition node",
+          "required": ["autoNextNodeId"],
+          "properties": {
+            "choices": {
+              "not": {}
+            }
+          }
+        },
+        {
+          "description": "Terminal node",
+          "properties": {
+            "choices": {
+              "not": {}
+            },
+            "autoNextNodeId": {
+              "not": {}
+            }
+          }
+        }
+      ]
+    },
+
+    "DialogueCondition": {
+      "type": "object",
+      "description": "An automatic redirect. It passes when every requirement it lists is met; one with no requirements always passes.",
+      "required": ["nextNodeId"],
+      "additionalProperties": false,
+
+      "properties": {
+        "nextNodeId": {
+          "$ref": "#/$defs/NodeTarget",
+          "description": "Identifier of the node to redirect to. Null ends the conversation."
+        },
+
+        "requiresFlag": {
+          "$ref": "#/$defs/FlagIdentifier",
+          "description": "Passes only when the specified flag is on."
+        },
+
+        "requiresItem": {
+          "$ref": "#/$defs/ItemIdentifier",
+          "description": "Passes only when the player has at least requiresItemCount of this item."
+        },
+
+        "requiresItemCount": {
+          "$ref": "#/$defs/ItemCount"
+        }
+      },
+
+      "dependencies": {
+        "requiresItemCount": ["requiresItem"]
+      }
+    },
+
+    "DialogueChoice": {
+      "type": "object",
+      "description": "A selectable response that may trigger actions and navigate to another node.",
+      "required": ["label", "nextNodeId"],
+      "additionalProperties": false,
+
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Text displayed for the choice."
+        },
+
+        "nextNodeId": {
+          "$ref": "#/$defs/NodeTarget",
+          "description": "Identifier of the next node. Null indicates the dialogue should end."
+        },
+
+        "requiresFlag": {
+          "$ref": "#/$defs/FlagIdentifier",
+          "description": "Choice is available only when the specified flag is on."
+        },
+
+        "requiresItem": {
+          "$ref": "#/$defs/ItemIdentifier",
+          "description": "Choice is available only when the player has at least requiresItemCount of this item."
+        },
+
+        "requiresItemCount": {
+          "$ref": "#/$defs/ItemCount"
+        },
+
+        "setsFlag": {
+          "$ref": "#/$defs/FlagIdentifier",
+          "description": "State flag turned on when this choice is selected."
+        },
+
+        "clearsFlag": {
+          "$ref": "#/$defs/FlagIdentifier",
+          "description": "State flag turned off when this choice is selected."
+        },
+
+        "givesItem": {
+          "$ref": "#/$defs/ItemIdentifier",
+          "description": "Item added to the player's inventory when this choice is selected."
+        },
+
+        "givesItemCount": {
+          "$ref": "#/$defs/ItemCount"
+        },
+
+        "takesItem": {
+          "$ref": "#/$defs/ItemIdentifier",
+          "description": "Item removed from the player's inventory when this choice is selected. Pair it with requiresItem so the choice only appears when the player can pay."
+        },
+
+        "takesItemCount": {
+          "$ref": "#/$defs/ItemCount"
+        },
+
+        "startsQuest": {
+          "$ref": "#/$defs/Identifier",
+          "description": "Application-defined quest or event identifier started when this choice is selected. JSON only; not written to .tres."
+        },
+
+        "completesQuest": {
+          "$ref": "#/$defs/Identifier",
+          "description": "Application-defined quest or event identifier completed when this choice is selected. JSON only; not written to .tres."
+        }
+      },
+
+      "dependencies": {
+        "requiresItemCount": ["requiresItem"],
+        "givesItemCount": ["givesItem"],
+        "takesItemCount": ["takesItem"]
+      }
+    }
+  },
+
+  "examples": [
+    {
+      "id": "shopkeeper",
+      "startNodeId": "greeting",
+      "worldState": {
+        "flags": ["bought-map"],
+        "items": ["cash", "map"]
+      },
+      "nodes": {
+        "greeting": {
+          "speaker": "Shopkeeper",
+          "portrait": "shopkeeper",
+          "text": "Welcome. Looking for something?",
+          "conditions": [
+            {
+              "requiresFlag": "bought-map",
+              "nextNodeId": "regular"
+            }
+          ],
+          "choices": [
+            {
+              "label": "I'll take a map. ($20)",
+              "nextNodeId": "sold",
+              "requiresItem": "cash",
+              "requiresItemCount": 20,
+              "takesItem": "cash",
+              "takesItemCount": 20,
+              "givesItem": "map",
+              "givesItemCount": 1,
+              "setsFlag": "bought-map"
+            },
+            {
+              "label": "Just looking.",
+              "nextNodeId": null
+            }
+          ]
+        },
+        "sold": {
+          "speaker": "Shopkeeper",
+          "portrait": "shopkeeper",
+          "text": "Pleasure doing business.",
+          "autoNextNodeId": null
+        },
+        "regular": {
+          "speaker": "Shopkeeper",
+          "portrait": "shopkeeper",
+          "text": "Back again? That map treating you well?",
+          "autoNextNodeId": null
+        }
+      }
+    }
+  ]
+}
