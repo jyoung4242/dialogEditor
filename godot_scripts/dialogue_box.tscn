@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://cynxx3h52ttu2"]
+
+[ext_resource type="Script" uid="uid://dv4amgmo0mjl2" path="res://entities/characters/npcs/dialogue_system/dialogue_box.gd" id="1_rytgd"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4cqea"]
+bg_color = Color(0, 0, 0, 0.6745098)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="LabelSettings" id="LabelSettings_mbqee"]
+font_size = 26
+
+[node name="DialogueBox" type="CanvasLayer" unique_id=2028289800]
+script = ExtResource("1_rytgd")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=116939669]
+offset_left = 128.0
+offset_top = 352.0
+offset_right = 1024.0
+offset_bottom = 624.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_4cqea")
+
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=1103710520]
+layout_mode = 2
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 25
+theme_override_constants/margin_bottom = 20
+
+[node name="Content" type="VBoxContainer" parent="PanelContainer/MarginContainer" unique_id=1660805542]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="PanelContainer/MarginContainer/Content" unique_id=1376506875]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_mbqee")
+autowrap_mode = 2
+
+[node name="Choices" type="VBoxContainer" parent="PanelContainer/MarginContainer/Content" unique_id=1096394562]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6

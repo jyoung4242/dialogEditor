@@ -1,0 +1,263 @@
+{
+  "id": "blacksmith-example",
+  "startNodeId": "start",
+  "worldState": {
+    "flags": [
+      "met-smith",
+      "insulted-smith",
+      "sword-ordered",
+      "sword-forged"
+    ],
+    "items": [
+      "gold",
+      "dagger",
+      "iron_ore",
+      "steel_sword"
+    ]
+  },
+  "nodes": {
+    "start": {
+      "speaker": "Brenna",
+      "portrait": "brenna",
+      "text": "Mind the sparks, stranger.",
+      "conditions": [
+        {
+          "nextNodeId": "cold-shoulder",
+          "requiresFlag": "insulted-smith"
+        },
+        {
+          "nextNodeId": "regular",
+          "requiresFlag": "sword-forged"
+        },
+        {
+          "nextNodeId": "deliver-ore",
+          "requiresFlag": "sword-ordered",
+          "requiresItem": "iron_ore",
+          "requiresItemCount": 3
+        },
+        {
+          "nextNodeId": "waiting-ore",
+          "requiresFlag": "sword-ordered"
+        },
+        {
+          "nextNodeId": "hub",
+          "requiresFlag": "met-smith"
+        }
+      ],
+      "autoNextNodeId": "intro",
+      "editorMetadata": {
+        "x": 80,
+        "y": 520
+      }
+    },
+    "intro": {
+      "speaker": "Brenna",
+      "portrait": "brenna",
+      "text": "First time in Emberhold? I'm Brenna. If it's metal, I make it.",
+      "setsFlag": "met-smith",
+      "autoNextNodeId": "hub",
+      "editorMetadata": {
+        "x": 420,
+        "y": 60
+      }
+    },
+    "hub": {
+      "speaker": "Brenna",
+      "portrait": "brenna",
+      "text": "So. What'll it be?",
+      "choices": [
+        {
+          "label": "I'll buy a dagger. (10 gold)",
+          "nextNodeId": "sold-dagger",
+          "givesItem": "dagger",
+          "givesItemCount": 1,
+          "takesItem": "gold",
+          "takesItemCount": 10,
+          "requiresItem": "gold",
+          "requiresItemCount": 10
+        },
+        {
+          "label": "Can you forge me a steel sword?",
+          "nextNodeId": "commission"
+        },
+        {
+          "label": "Where can I find iron ore?",
+          "nextNodeId": "mine-info",
+          "startsQuest": "ore-run"
+        },
+        {
+          "label": "Your prices are robbery!",
+          "nextNodeId": "insulted",
+          "setsFlag": "insulted-smith"
+        },
+        {
+          "label": "Nothing today.",
+          "nextNodeId": null
+        }
+      ],
+      "editorMetadata": {
+        "x": 760,
+        "y": 290
+      }
+    },
+    "sold-dagger": {
+      "speaker": "Brenna",
+      "portrait": "brenna",
+      "text": "Sharp enough to shave with. Don't.",
+      "autoNextNodeId": "hub",
+      "editorMetadata": {
+        "x": 1100,
+        "y": 60
+      }
+    },
+    "commission": {
+      "speaker": "Brenna",
+      "portrait": "brenna",
+      "text": "A proper blade? 25 gold up front, and you bring me 3 iron ore.",
+      "conditions": [
+        {
+          "nextNodeId": "one-sword",
+          "requiresFlag": "sword-forged"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Deal. Here's the gold.",
+          "nextNodeId": "ordered",
+          "setsFlag": "sword-ordered",
+          "takesItem": "gold",
+          "takesItemCount": 25,
+          "requiresItem": "gold",
+          "requiresItemCount": 25
+        },
+        {
+          "label": "Too rich for me.",
+          "nextNodeId": "hub"
+        }
+      ],
+      "editorMetadata": {
+        "x": 1100,
+        "y": 290
+      }
+    },
+    "ordered": {
+      "speaker": "Brenna",
+      "portrait": "brenna",
+      "text": "Paid in full. Now go dig. The old mine is north of the mill.",
+      "autoNextNodeId": null,
+      "editorMetadata": {
+        "x": 1440,
+        "y": 290
+      }
+    },
+    "mine-info": {
+      "speaker": "Brenna",
+      "portrait": "brenna",
+      "text": "The old mine, north past the mill. Watch the third tunnel; it floods.",
+      "autoNextNodeId": null,
+      "editorMetadata": {
+        "x": 1100,
+        "y": 520
+      }
+    },
+    "insulted": {
+      "speaker": "Brenna",
+      "portrait": "brenna",
+      "text": "Then take your coin somewhere else.",
+      "autoNextNodeId": null,
+      "editorMetadata": {
+        "x": 1100,
+        "y": 750
+      }
+    },
+    "waiting-ore": {
+      "speaker": "Brenna",
+      "portrait": "brenna",
+      "text": "No ore, no sword. Three chunks, remember.",
+      "choices": [
+        {
+          "label": "Where was that mine again?",
+          "nextNodeId": "mine-info"
+        },
+        {
+          "label": "I'll be back.",
+          "nextNodeId": null
+        }
+      ],
+      "editorMetadata": {
+        "x": 420,
+        "y": 750
+      }
+    },
+    "deliver-ore": {
+      "speaker": "Brenna",
+      "portrait": "brenna",
+      "text": "That's good ore. Give me a moment... There. Finest blade in Emberhold.",
+      "setsFlag": "sword-forged",
+      "clearsFlag": "sword-ordered",
+      "givesItem": "steel_sword",
+      "givesItemCount": 1,
+      "takesItem": "iron_ore",
+      "takesItemCount": 3,
+      "autoNextNodeId": "regular",
+      "editorMetadata": {
+        "x": 420,
+        "y": 980
+      }
+    },
+    "regular": {
+      "speaker": "Brenna",
+      "portrait": "brenna",
+      "text": "How's the blade holding up?",
+      "choices": [
+        {
+          "label": "Like a dream. Thanks, Brenna.",
+          "nextNodeId": null,
+          "completesQuest": "ore-run"
+        },
+        {
+          "label": "Got anything else for sale?",
+          "nextNodeId": "hub"
+        }
+      ],
+      "editorMetadata": {
+        "x": 760,
+        "y": 980
+      }
+    },
+    "cold-shoulder": {
+      "speaker": "Brenna",
+      "portrait": "brenna",
+      "text": "You again. Come to insult my work some more?",
+      "choices": [
+        {
+          "label": "I was out of line. Let me pay for the trouble. (5 gold)",
+          "nextNodeId": "hub",
+          "clearsFlag": "insulted-smith",
+          "takesItem": "gold",
+          "takesItemCount": 5,
+          "requiresItem": "gold",
+          "requiresItemCount": 5
+        },
+        {
+          "label": "Just checking you're still overcharging.",
+          "nextNodeId": null
+        }
+      ],
+      "editorMetadata": {
+        "x": 420,
+        "y": 1210
+      }
+    },
+    "one-sword": {
+      "speaker": "Brenna",
+      "portrait": "brenna",
+      "text": "You already carry the best blade I can make. Look after it.",
+      "autoNextNodeId": "hub",
+      "editorMetadata": {
+        "x": 1440,
+        "y": 60
+      }
+    }
+  }
+}
